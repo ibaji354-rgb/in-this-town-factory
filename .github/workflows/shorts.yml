@@ -11,7 +11,7 @@ permissions:
 jobs:
   create-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -22,15 +22,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Blender and FFmpeg
+      - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg \
-            libegl1 libegl-mesa0 libgles2 \
-            libgl1 libgl1-mesa-dri \
-            libxi6 libxxf86vm1 libxfixes3 \
-            libxrender1 libsm6
-          ldconfig -p | grep libEGL
+          sudo apt-get install -y ffmpeg
 
       - name: Install Python dependencies
         run: |
@@ -42,13 +37,14 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python scripts/story_factory.py
 
-      - name: Render 3D scenes
-        run: blender -b --python scripts/create_scenes.py
+      - name: Generate AI Roblox scenes
+        run: python scripts/create_scenes.py
 
       - name: Assemble final Short
         run: python scripts/render_video.py
 
       - name: Upload to YouTube
+        continue-on-error: true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
